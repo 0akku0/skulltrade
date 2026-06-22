@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkullTrade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+  <!-- ── Icon Rail Navigation (always visible) ──────────────────── -->
+  <nav class="icon-rail" id="icon-rail">
+    <button class="icon-rail-btn active" data-tab="home"        title="Home">🏠</button>
+    <button class="icon-rail-btn"        data-tab="journal"     title="Journal">📒</button>
+    <button class="icon-rail-btn"        data-tab="concepts"    title="Concepts">📚</button>
+    <button class="icon-rail-btn"        data-tab="progression" title="Progression">📈</button>
+    <button class="icon-rail-btn"        data-tab="charts"      title="Charts">📊</button>
+    <button class="icon-rail-btn"        data-tab="calendar"    title="Calendar">📅</button>
+  </nav>
+
+  <!-- ── Header Bar ─────────────────────────────────────────────── -->
+  <header class="header-bar" id="header-bar">
+    <div class="header-clock-block">
+      <div class="clock-time" id="clock-time">--:--:--</div>
+      <div class="clock-date" id="clock-date">--- -- --- ----</div>
+    </div>
+    <div class="header-session-block">
+      <div class="session-current" id="session-current">Loading...</div>
+      <div class="session-next" id="session-next"></div>
+    </div>
+  </header>
+
+  <!-- ── Main Content Area ──────────────────────────────────────── -->
+  <main class="main-content" id="main-content">
+
+    <!-- TAB 1: Home -->
+    <section id="tab-home" class="tab-section active">
+      <div class="grid-12" id="home-grid">
+
+        <!-- AMD + HTF Bias -->
+        <div class="card span-3" id="card-amd">
+          <div class="card-label">AMD PHASE</div>
+          <div class="amd-phase" id="amd-phase">—</div>
+          <div class="amd-session" id="amd-session">—</div>
+          <div class="divider"></div>
+          <div class="card-label">HTF BIAS</div>
+          <div class="htf-bias" id="htf-bias">—</div>
+          <div class="htf-sub" id="htf-sub">No analysis yet</div>
+          <button class="btn btn-outline btn-sm" id="btn-run-analysis">Run Analysis →</button>
+        </div>
+
+        <!-- Confluence Checklist -->
+        <div class="card span-3" id="card-confluence">
+          <div class="card-label-row">
+            <span class="card-label" style="margin-bottom:0">CONFLUENCE CHECKLIST</span>
+            <button class="btn btn-ghost btn-sm" id="btn-clear-notification" style="display:none;font-size:10px">Clear ✕</button>
+          </div>
+          <div id="confluence-auto-label" class="muted text-sm" style="display:none;margin-bottom:8px;font-size:11px;opacity:.75"></div>
+          <div class="confluence-list" id="confluence-list">
+            <label class="confluence-item"><input type="checkbox" id="c1" data-c="c1_dol" /> <span>C1 — HTF DOL / Liquidity Target</span></label>
+            <label class="confluence-item"><input type="checkbox" id="c2" data-c="c2_smt" /> <span>C2 — SMT Divergence (NAS100 vs US30)</span></label>
+            <label class="confluence-item"><input type="checkbox" id="c3" data-c="c3_choch" /> <span>C3 — CHOCH on 1M confirmed on 5M</span></label>
+            <label class="confluence-item"><input type="checkbox" id="c4" data-c="c4_fvg" /> <span>C4 — FVG or IFVG at entry zone</span></label>
+            <label class="confluence-item"><input type="checkbox" id="c5" data-c="c5_avp" /> <span>C5 — AVP / High volume node aligned</span></label>
+            <label class="confluence-item"><input type="checkbox" id="c6" data-c="c6_killzone" /> <span>C6 — Active killzone (London or NY)</span></label>
+            <label class="confluence-item"><input type="checkbox" id="c7" data-c="c7_news" /> <span>C7 — News clear (no red ±30 min)</span></label>
+          </div>
+          <div class="confluence-score-row">
+            <span class="confluence-score-label">Score:</span>
+            <span class="confluence-score-value" id="confluence-score">0/7</span>
+            <span class="confluence-verdict" id="confluence-verdict"></span>
+          </div>
+        </div>
+
+        <!-- Bias Strip -->
+        <div id="bias-strip" style="grid-column:1/-1;display:none">
+          <div id="bias-strip-inner" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 0"></div>
+        </div>
+
+        <!-- Risk input bar -->
+        <div id="risk-input-bar" style="grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <label class="muted text-sm">Balance $</label>
+          <input id="upcoming-balance" type="number" value="10000" min="0" style="width:90px" class="input-sm"/>
+          <label class="muted text-sm">Risk %</label>
+          <input id="upcoming-risk-pct" type="number" value="1" min="0.1" max="10" step="0.1" style="width:60px" class="input-sm"/>
+          <span id="upcoming-budget-label" class="muted text-sm"></span>
+        </div>
+
+        <!-- Active Setups -->
+        <section id="pair-cards-section" style="grid-column:1/-1;display:none">
+
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+            <h3 style="margin:0;font-size:15px;font-weight:700">Active Setups</h3>
+            <span id="pair-cards-count" class="muted text-sm"></span>
+            <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <button id="btn-pair-filter" class="btn btn-ghost btn-sm" title="Filter setups by pair">🎯 Pairs ▾</button>
+              <button id="btn-quiet-mode" class="btn btn-ghost btn-sm" title="Hide signals section">🔕 Quiet</button>
+              <button id="btn-skip-all"   class="btn btn-ghost btn-sm">Skip All</button>
+              <button id="btn-take-best"  class="btn btn-outline btn-sm">⚡ Take Best →</button>
+            </div>
+          </div>
+
+          <!-- Pair filter tray (slides out) -->
+          <div id="pair-filter-tray" class="pair-filter-tray">
+            <div id="pair-filter-inner" class="pair-filter-inner"></div>
+          </div>
+
+          <div id="focus-mode-banner" style="display:none;margin-bottom:12px;padding:10px 14px;border:1px solid var(--green);border-radius:8px;align-items:center;gap:12px">
+            <span style="color:var(--green);font-weight:700">⚡ FOCUS MODE</span>
+            <span id="focus-mode-label" class="muted text-sm"></span>
+            <button id="btn-exit-focus" class="btn btn-ghost btn-sm" style="margin-left:auto">✕ Exit Focus</button>
+          </div>
+
+          <div id="high-confidence-grid"></div>
+
+          <div id="lower-conf-toggle-row" style="display:none;margin-top:14px">
+            <button id="btn-toggle-lower-conf" class="btn btn-ghost btn-sm">▾ Show candidates (core 2/5 — need manual AVP/OTE)</button>
+          </div>
+
+          <div id="lower-confidence-grid" style="display:none;margin-top:10px;opacity:0.7"></div>
+
+          <div style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span id="signal-section-summary"     class="muted text-sm"></span>
+            <span id="signal-section-send-status" class="muted text-sm" style="color:var(--green)"></span>
+          </div>
+        </section>
+
+        <!-- Quiet mode pill -->
+        <div id="quiet-mode-pill" style="grid-column:1/-1;display:none;padding:10px 16px;border:1px solid var(--border);border-radius:8px;align-items:center;gap:12px">
+          <span class="muted text-sm">🔕 Quiet mode — <span id="quiet-count">0</span> setups available</span>
+          <button id="btn-exit-quiet" class="btn btn-ghost btn-sm" style="margin-left:auto">Show Setups</button>
+        </div>
+
+        <!-- Pre-Session Checklist -->
+        <div class="card span-3" id="card-pre-session">
+          <div class="card-label">PRE-SESSION CHECKLIST</div>
+          <div class="pre-list">
+            <label class="pre-item"><input type="checkbox" id="pre-news-clear" class="pre-check" /> <span>ForexFactory checked for red/orange news</span></label>
+            <label class="pre-item"><input type="checkbox" id="pre-bias-confirmed" class="pre-check" /> <span>HTF bias confirmed (Weekly + Daily)</span></label>
+            <label class="pre-item"><input type="checkbox" class="pre-check" /> <span>4H + 1H levels marked</span></label>
+            <label class="pre-item"><input type="checkbox" class="pre-check" /> <span>DOL identified</span></label>
+            <label class="pre-item"><input type="checkbox" class="pre-check" /> <span>AMD phase assessed</span></label>
+            <label class="pre-item"><input type="checkbox" class="pre-check" /> <span>Risk calculated</span></label>
+          </div>
+          <div class="pre-ready" id="pre-ready" style="display:none">✅ You're ready to trade!</div>
+        </div>
+
+        <!-- Live Signals -->
+        <div class="card span-6" id="card-signals">
+          <div class="card-label-row">
+            <span class="card-label">LIVE SIGNALS TODAY</span>
+            <button class="btn btn-ghost btn-sm" id="btn-refresh-signals">↻ Refresh</button>
+          </div>
+          <div id="signals-list" class="signals-list">
+            <div class="empty-state">No signals yet — run analysis to generate setups.</div>
+          </div>
+        </div>
+
+        <!-- Untapped Zones -->
+        <div class="card span-6" id="card-zones">
+          <div class="card-label-row">
+            <span class="card-label">UNTAPPED ZONES</span>
+            <span class="muted text-sm" id="zones-updated">—</span>
+          </div>
+          <div id="zones-list" class="zones-list">
+            <div class="empty-state">Run analysis to detect FVG & OB zones.</div>
+          </div>
+        </div>
+
+        <!-- Macro Context -->
+        <div class="card span-6" id="card-macro">
+          <div class="card-label">MACRO CONTEXT</div>
+          <div id="macro-list" class="macro-list">
+            <div class="loading-state">Loading macro data...</div>
+          </div>
+        </div>
+
+        <!-- Trial Items Tracker -->
+        <div class="card span-6" id="card-trial">
+          <div class="card-label">TRIAL ITEMS TRACKER</div>
+          <div class="trial-grid" id="trial-grid"></div>
+        </div>
+
+        <!-- Quick Reference -->
+        <div class="card span-4" id="card-quickref">
+          <div class="card-label">QUICK REFERENCE</div>
+          <div class="quickref-table">
+            <div class="qr-row"><span class="qr-key">XAU/USD Lot</span><span class="qr-val green">Always 0.01</span></div>
+            <div class="qr-row"><span class="qr-key">Other Pairs</span><span class="qr-val">0.1 (or calc from risk%)</span></div>
+            <div class="qr-row"><span class="qr-key">Min Confluences</span><span class="qr-val green">2 of 7</span></div>
+            <div class="qr-row"><span class="qr-key">RR Targets</span><span class="qr-val">1:1 | 1:2 | 1:3+</span></div>
+            <div class="qr-row"><span class="qr-key">2-Hour Rule</span><span class="qr-val orange">Close manually if TP not hit</span></div>
+            <div class="qr-section-title">Sessions (SGT)</div>
+            <div class="qr-row"><span class="qr-key blue">Asia</span><span class="qr-val">10:00 PM – 07:00 AM</span></div>
+            <div class="qr-row"><span class="qr-key orange">London</span><span class="qr-val">02:00 PM – 05:00 PM</span></div>
+            <div class="qr-row"><span class="qr-key grey">New York</span><span class="qr-val">07:00 PM – 10:00 PM</span></div>
+            <div class="qr-row"><span class="qr-key purple">Silver Bullet</span><span class="qr-val">London 3–4 PM | NY 8–9 PM</span></div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- TAB 2: Journal (contains both My Trades + Backtesting sub-tabs) -->
+    <section id="tab-journal" class="tab-section">
+
+      <!-- Sub-tab bar -->
+      <div class="journal-subtab-bar">
+        <button class="journal-subtab active" data-subtab="trades">My Trades</button>
+        <button class="journal-subtab" data-subtab="backtesting">Backtesting</button>
+      </div>
+
+      <!-- Sub-tab: My Trades -->
+      <div id="subtab-trades" class="journal-subtab-content active">
+        <div class="tab-toolbar">
+          <div class="filter-bar" id="journal-filters">
+            <input type="text" id="journal-search" placeholder="Search trades..." class="search-input" />
+            <select id="filter-pair" class="filter-select"><option value="">All Pairs</option></select>
+            <select id="filter-session" class="filter-select">
+              <option value="">All Sessions</option>
+              <option>Asia</option><option>London</option><option>New York</option>
+            </select>
+            <select id="filter-direction" class="filter-select">
+              <option value="">All Directions</option><option>Long</option><option>Short</option>
+            </select>
+            <select id="filter-result" class="filter-select">
+              <option value="">All Results</option>
+              <option>Win</option><option>Loss</option><option>Breakeven</option>
+            </select>
+            <input type="date" id="filter-date-from" class="filter-date" />
+            <input type="date" id="filter-date-to" class="filter-date" />
+            <button class="btn btn-ghost btn-sm" id="btn-clear-filters">Clear</button>
+          </div>
+          <button class="btn btn-primary" id="btn-add-trade">+ Add Trade</button>
+        </div>
+
+        <div class="journal-stats-bar" id="journal-stats-bar">
+          <div class="jstat"><span class="jstat-val" id="jstat-total">0</span><span class="jstat-lbl">Total</span></div>
+          <div class="jstat"><span class="jstat-val green" id="jstat-wins">0</span><span class="jstat-lbl">Wins</span></div>
+          <div class="jstat"><span class="jstat-val red" id="jstat-losses">0</span><span class="jstat-lbl">Losses</span></div>
+          <div class="jstat"><span class="jstat-val" id="jstat-wr">0%</span><span class="jstat-lbl">Win Rate</span></div>
+          <div class="jstat"><span class="jstat-val" id="jstat-avgr">0R</span><span class="jstat-lbl">Avg R</span></div>
+          <div class="jstat"><span class="jstat-val green" id="jstat-best-pair">—</span><span class="jstat-lbl">Best Pair</span></div>
+        </div>
+
+        <div class="diary-section">
+          <button class="diary-toggle" id="diary-toggle">📔 Session Diary ▼</button>
+          <div id="diary-panel" class="diary-panel" style="display:none">
+            <div id="diary-list"></div>
+            <button class="btn btn-outline btn-sm" id="btn-add-diary">+ New Diary Entry</button>
+          </div>
+        </div>
+
+        <div class="trades-grid" id="trades-grid">
+          <div class="empty-state">No trades yet. Add your first trade!</div>
+        </div>
+      </div>
+
+      <!-- Sub-tab: Backtesting (formerly The Lab) -->
+      <div id="subtab-backtesting" class="journal-subtab-content">
+        <div class="lab-container">
+
+          <!-- Quick Backtest Entry -->
+          <div class="card" id="card-quick-backtest">
+            <div class="card-label-row" style="margin-bottom:16px">
+              <span class="card-label" style="margin-bottom:0">QUICK BACKTEST ENTRY</span>
+              <button class="btn btn-ghost btn-sm" id="qbe-reset-btn">↺ New Entry</button>
+            </div>
+
+            <div class="qbe-layout">
+
+              <!-- Left: Screenshot upload -->
+              <div class="qbe-screenshot-col">
+                <div class="qbe-screenshot-area" id="qbe-screenshot-area">
+                  <div class="qbe-screenshot-placeholder" id="qbe-placeholder">
+                    <span class="qbe-ph-icon">📷</span>
+                    <span class="qbe-ph-text">Upload your TradingView screenshot</span>
+                  </div>
+                  <img id="qbe-preview-img" class="qbe-preview-img" style="display:none" alt="Screenshot" />
+                  <button class="qbe-change-btn" id="qbe-change-btn" style="display:none">Change</button>
+                  <input type="file" id="qbe-file-input" accept=".png,.jpg,.jpeg,.webp" style="display:none" />
+                </div>
+              </div>
+
+              <!-- Right: Fast entry form -->
+              <div class="qbe-form-col">
+
+                <div class="qbe-field-row">
+                  <div class="qbe-field">
+                    <label class="qbe-label">Pair</label>
+                    <select id="qbe-pair" class="qbe-select">
+                      <option>EUR/USD</option><option>GBP/USD</option><option>XAU/USD</option>
+                      <option>GBP/JPY</option><option>USD/JPY</option><option>NAS100</option>
+                      <option>AUD/USD</option><option>AUD/CAD</option><option>BTC/USD</option>
+                    </select>
+                  </div>
+                  <div class="qbe-field">
+                    <label class="qbe-label">Direction</label>
+                    <div class="qbe-toggle-group" id="qbe-direction-group">
+                      <button class="qbe-toggle-btn" data-val="Long">Long</button>
+                      <button class="qbe-toggle-btn" data-val="Short">Short</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="qbe-field-row">
+                  <div class="qbe-field">
+                    <label class="qbe-label">Session</label>
+                    <select id="qbe-session" class="qbe-select">
+                      <option>London</option><option>New York</option><option>Asia</option>
+                    </select>
+                  </div>
+                  <div class="qbe-field">
+                    <label class="qbe-label">AMD Phase</label>
+                    <select id="qbe-amd" class="qbe-select">
+                      <option>Accumulation</option><option>Manipulation</option><option>Distribution</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="qbe-field-row">
+                  <div class="qbe-field">
+                    <label class="qbe-label">HTF Bias</label>
+                    <select id="qbe-htf" class="qbe-select">
+                      <option>Bullish</option><option>Bearish</option><option>Neutral</option>
+                    </select>
+                  </div>
+                  <div class="qbe-field">
+                    <label class="qbe-label">DOL Side</label>
+                    <select id="qbe-dol" class="qbe-select">
+                      <option>Buy Side</option><option>Sell Side</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="qbe-field-row">
+                  <div class="qbe-field">
+                    <label class="qbe-label">Entry Price <span class="red">*</span></label>
+                    <input type="number" id="qbe-entry" class="qbe-input" step="any" placeholder="e.g. 1.2845" />
+                  </div>
+                  <div class="qbe-field">
+                    <label class="qbe-label">SL Price <span class="red">*</span></label>
+                    <input type="number" id="qbe-sl" class="qbe-input" step="any" placeholder="e.g. 1.2820" />
+                  </div>
+                </div>
+
+                <div class="qbe-field-row">
+                  <div class="qbe-field">
+                    <label class="qbe-label">TP1 Price <span class="red">*</span></label>
+                    <input type="number" id="qbe-tp1" class="qbe-input" step="any" placeholder="e.g. 1.2870" />
+                  </div>
+                  <div class="qbe-field">
+                    <label class="qbe-label">TP2 Price</label>
+                    <input type="number" id="qbe-tp2" class="qbe-input" step="any" placeholder="optional" />
+                  </div>
+                  <div class="qbe-field">
+                    <label class="qbe-label">TP3 Price</label>
+                    <input type="number" id="qbe-tp3" class="qbe-input" step="any" placeholder="optional" />
+                  </div>
+                </div>
+
+                <div class="qbe-field">
+                  <label class="qbe-label">Result <span class="red">*</span></label>
+                  <div class="qbe-toggle-group qbe-result-group" id="qbe-result-group">
+                    <button class="qbe-toggle-btn" data-val="Win TP1" data-r="1">Win TP1</button>
+                    <button class="qbe-toggle-btn" data-val="Win TP2" data-r="2">Win TP2</button>
+                    <button class="qbe-toggle-btn" data-val="Win TP3" data-r="3">Win TP3</button>
+                    <button class="qbe-toggle-btn" data-val="Loss"    data-r="-1">Loss</button>
+                    <button class="qbe-toggle-btn" data-val="Breakeven" data-r="0">BE</button>
+                  </div>
+                  <div class="qbe-r-display" id="qbe-r-display" style="display:none">
+                    R: <span id="qbe-r-value"></span>
+                  </div>
+                </div>
+
+                <div class="qbe-field">
+                  <label class="qbe-label">Minutes to Result</label>
+                  <input type="number" id="qbe-minutes" class="qbe-input" placeholder="optional" min="0" />
+                </div>
+
+                <div class="qbe-field">
+                  <div class="qbe-conf-header">
+                    <span class="qbe-label" style="margin-bottom:0">Confluences</span>
+                    <span class="qbe-score-badge" id="qbe-score-badge">0/7</span>
+                  </div>
+                  <div class="qbe-conf-grid">
+                    <label class="qbe-conf-item"><input type="checkbox" class="qbe-conf-cb" data-key="c1_dol" /> C1 DOL</label>
+                    <label class="qbe-conf-item"><input type="checkbox" class="qbe-conf-cb" data-key="c2_smt" /> C2 SMT</label>
+                    <label class="qbe-conf-item"><input type="checkbox" class="qbe-conf-cb" data-key="c3_choch" /> C3 CHOCH</label>
+                    <label class="qbe-conf-item"><input type="checkbox" class="qbe-conf-cb" data-key="c4_fvg" /> C4 FVG</label>
+                    <label class="qbe-conf-item"><input type="checkbox" class="qbe-conf-cb" data-key="c5_avp" /> C5 AVP</label>
+                    <label class="qbe-conf-item"><input type="checkbox" class="qbe-conf-cb" data-key="c6_killzone" /> C6 KZ</label>
+                    <label class="qbe-conf-item"><input type="checkbox" class="qbe-conf-cb" data-key="c7_news" /> C7 News</label>
+                  </div>
+                </div>
+
+                <div class="qbe-field">
+                  <label class="qbe-label">Notes</label>
+                  <textarea id="qbe-notes" class="qbe-textarea" rows="2" placeholder="Quick notes..."></textarea>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Action row -->
+            <div class="qbe-action-row">
+              <div id="qbe-error" class="qbe-error" style="display:none"></div>
+              <button class="btn btn-primary" id="qbe-save-btn" style="width:100%">Save Backtest Entry</button>
+              <div class="qbe-save-note">Entry saved directly to backtest_trades table — no AI processing used</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-label">IMPORT BACKTEST DATA</div>
+            <div class="drop-zone" id="csv-drop-zone">
+              <div class="drop-zone-icon">📂</div>
+              <div class="drop-zone-text">Drag & drop CSV file here, or click to browse</div>
+              <div class="drop-zone-sub">Expected columns: trade_date, pair, session, amd_phase, direction, confluence_score, c1–c7, entry_price, sl_pips, result, r_achieved, minutes_to_result</div>
+              <input type="file" id="csv-input" accept=".csv" style="display:none" />
+            </div>
+            <div id="import-status" class="import-status"></div>
+            <button class="btn btn-danger btn-sm" id="btn-clear-backtest" style="margin-top:12px">
+              🗑 Clear All Backtest Data
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-label">BACKTEST STATS</div>
+            <div class="progression-kpi-row" id="bt-kpi-row">
+              <div class="kpi-card"><div class="kpi-val" id="bt-total">0</div><div class="kpi-lbl">Total</div></div>
+              <div class="kpi-card"><div class="kpi-val" id="bt-wr">0%</div><div class="kpi-lbl">Win Rate</div></div>
+              <div class="kpi-card"><div class="kpi-val" id="bt-r">0R</div><div class="kpi-lbl">Total R</div></div>
+              <div class="kpi-card"><div class="kpi-val" id="bt-avgr">0R</div><div class="kpi-lbl">Avg R</div></div>
+            </div>
+            <div class="charts-grid">
+              <div class="chart-card span-full"><canvas id="chart-bt-equity" height="150"></canvas></div>
+              <div class="chart-card span-half"><canvas id="chart-bt-pair" height="200"></canvas></div>
+              <div class="chart-card span-half"><canvas id="chart-bt-session" height="200"></canvas></div>
+              <div class="chart-card span-half"><canvas id="chart-bt-amd" height="200"></canvas></div>
+              <div class="chart-card span-half"><canvas id="chart-bt-conf" height="200"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-label">STRATEGY PERFORMANCE REPORT</div>
+            <div id="strategy-report" class="strategy-report">
+              <div class="empty-state">Import backtest data to generate report.</div>
+            </div>
+            <button class="btn btn-outline btn-sm" id="btn-gen-report" style="margin-top:12px">
+              ✨ Generate AI Report
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-label">ML READINESS</div>
+            <div class="ml-progress-wrap">
+              <div class="ml-count" id="ml-count">0 / 200 trades logged</div>
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="ml-bar" style="width: 0%"></div>
+              </div>
+              <div class="ml-status" id="ml-status">Keep logging trades!</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Concepts -->
+    <section id="tab-concepts" class="tab-section">
+      <div class="concepts-container" id="concepts-container"></div>
+    </section>
+
+    <!-- TAB 4: Progression -->
+    <section id="tab-progression" class="tab-section">
+      <div class="progression-kpi-row" id="progression-kpi-row">
+        <div class="kpi-card"><div class="kpi-val" id="kpi-total">0</div><div class="kpi-lbl">Total Trades</div></div>
+        <div class="kpi-card"><div class="kpi-val" id="kpi-wr">0%</div><div class="kpi-lbl">Win Rate</div></div>
+        <div class="kpi-card"><div class="kpi-val" id="kpi-r">0R</div><div class="kpi-lbl">Total R</div></div>
+        <div class="kpi-card"><div class="kpi-val" id="kpi-avgr">0R</div><div class="kpi-lbl">Avg R/Trade</div></div>
+        <div class="kpi-card"><div class="kpi-val red" id="kpi-maxloss">0</div><div class="kpi-lbl">Max Consec. Losses</div></div>
+        <div class="kpi-card"><div class="kpi-val red" id="kpi-dd">0R</div><div class="kpi-lbl">Max Drawdown</div></div>
+      </div>
+      <div class="charts-grid">
+        <div class="card chart-card span-full">
+          <div class="card-label">P&L EQUITY CURVE</div>
+          <div class="chart-toggle">
+            <button class="btn btn-ghost btn-sm active" id="equity-toggle-r">By R</button>
+            <button class="btn btn-ghost btn-sm" id="equity-toggle-dollar">By $</button>
+          </div>
+          <canvas id="chart-equity" height="200"></canvas>
+        </div>
+        <div class="card chart-card span-half">
+          <div class="card-label">WIN RATE OVER TIME (Rolling 20)</div>
+          <canvas id="chart-rolling-wr" height="200"></canvas>
+        </div>
+        <div class="card chart-card span-half">
+          <div class="card-label">R DISTRIBUTION</div>
+          <canvas id="chart-r-dist" height="200"></canvas>
+        </div>
+        <div class="card chart-card span-full">
+          <div class="card-label">WIN RATE BY HOUR (SGT)</div>
+          <canvas id="chart-hour-heatmap" height="120"></canvas>
+        </div>
+        <div class="card chart-card span-half">
+          <div class="card-label">WIN RATE BY PAIR</div>
+          <canvas id="chart-pair-wr" height="200"></canvas>
+        </div>
+        <div class="card chart-card span-half">
+          <div class="card-label">WIN RATE BY SESSION</div>
+          <canvas id="chart-session-wr" height="200"></canvas>
+        </div>
+        <div class="card chart-card span-half">
+          <div class="card-label">WIN RATE BY CONFLUENCE SCORE</div>
+          <canvas id="chart-conf-wr" height="200"></canvas>
+        </div>
+        <div class="card chart-card span-half">
+          <div class="card-label">MISTAKE FREQUENCY</div>
+          <canvas id="chart-mistakes" height="200"></canvas>
+        </div>
+        <div class="card span-full">
+          <div class="card-label">ENTRY EFFICIENCY</div>
+          <div id="entry-efficiency-display" class="entry-efficiency-display"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: Charts -->
+    <section id="tab-charts" class="tab-section">
+      <div class="charts-toolbar">
+        <span class="card-label">TIMEFRAME:</span>
+        <div class="tf-buttons" id="tf-buttons">
+          <button class="btn btn-ghost btn-sm" data-tf="5">5m</button>
+          <button class="btn btn-ghost btn-sm active" data-tf="15">15m</button>
+          <button class="btn btn-ghost btn-sm" data-tf="60">1H</button>
+          <button class="btn btn-ghost btn-sm" data-tf="240">4H</button>
+        </div>
+      </div>
+      <div id="charts-sections-container"></div>
+    </section>
+
+    <!-- TAB 6: Calendar -->
+    <section id="tab-calendar" class="tab-section">
+      <div class="calendar-toolbar">
+        <div class="impact-filters">
+          <button class="btn btn-ghost btn-sm active" data-impact="all">All</button>
+          <button class="btn btn-ghost btn-sm" data-impact="High">🔴 High</button>
+          <button class="btn btn-ghost btn-sm" data-impact="Medium">🟡 Medium</button>
+          <button class="btn btn-ghost btn-sm" data-impact="Low">🟢 Low</button>
+        </div>
+        <div class="currency-filters" id="currency-filters"></div>
+        <span class="next-event-badge" id="next-event-badge"></span>
+      </div>
+      <div class="calendar-table-wrap">
+        <table class="calendar-table" id="calendar-table">
+          <thead>
+            <tr>
+              <th>Time (SGT)</th><th>Currency</th><th>Event</th>
+              <th>Impact</th><th>Forecast</th><th>Previous</th><th>Actual</th>
+            </tr>
+          </thead>
+          <tbody id="calendar-body">
+            <tr><td colspan="7" class="empty-state">Loading calendar...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="macro-context-section">
+        <div class="card-label" style="margin-bottom:16px">CENTRAL BANK CONTEXT</div>
+        <div class="macro-context-grid" id="macro-context-grid">
+          <div class="loading-state">Loading macro data...</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Add Trade Modal ────────────────────────────────────────── -->
+  <div id="add-trade-modal" class="modal" style="display:none">
+    <div class="modal-backdrop" id="add-trade-backdrop"></div>
+    <div class="modal-panel slide-in-right">
+      <div class="modal-header">
+        <h3>Add Trade</h3>
+        <button class="modal-close" id="add-trade-close">✕</button>
+      </div>
+      <form id="add-trade-form" class="trade-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" name="trade_date" required />
+          </div>
+          <div class="form-group">
+            <label>Time (SGT)</label>
+            <input type="time" name="time_sgt" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Pair</label>
+            <select name="pair">
+              <option>EUR/USD</option><option>GBP/USD</option><option>XAU/USD</option>
+              <option>GBP/JPY</option><option>USD/JPY</option><option>NAS100</option>
+              <option>AUD/USD</option><option>AUD/CAD</option><option>BTC/USD</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Session</label>
+            <select name="session">
+              <option>London</option><option>New York</option><option>Asia</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>AMD Phase</label>
+            <select name="amd_phase">
+              <option>Accumulation</option><option>Manipulation</option><option>Distribution</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Direction</label>
+            <select name="direction">
+              <option>Long</option><option>Short</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>HTF Bias</label>
+            <select name="htf_bias">
+              <option>Bullish</option><option>Bearish</option><option>Neutral</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>DOL Side</label>
+            <select name="dol_side">
+              <option>Buy Side</option><option>Sell Side</option>
+            </select>
+          </div>
+        </div>
+        <div class="card-label" style="margin-top:12px;margin-bottom:8px">CONFLUENCES</div>
+        <div class="confluence-form-grid">
+          <label><input type="checkbox" name="c1_dol" /> C1 DOL</label>
+          <label><input type="checkbox" name="c2_smt" /> C2 SMT</label>
+          <label><input type="checkbox" name="c3_choch" /> C3 CHOCH</label>
+          <label><input type="checkbox" name="c4_fvg" /> C4 FVG</label>
+          <label><input type="checkbox" name="c5_avp" /> C5 AVP</label>
+          <label><input type="checkbox" name="c6_killzone" /> C6 Killzone</label>
+          <label><input type="checkbox" name="c7_news" /> C7 News</label>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Entry Price</label>
+            <input type="number" name="entry_price" step="any" />
+          </div>
+          <div class="form-group">
+            <label>SL Price</label>
+            <input type="number" name="sl_price" step="any" />
+          </div>
+          <div class="form-group">
+            <label>SL (pips)</label>
+            <input type="number" name="sl_pips" step="any" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>TP1</label>
+            <input type="number" name="tp1_price" step="any" />
+          </div>
+          <div class="form-group">
+            <label>TP2</label>
+            <input type="number" name="tp2_price" step="any" />
+          </div>
+          <div class="form-group">
+            <label>TP3</label>
+            <input type="number" name="tp3_price" step="any" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Lot Size</label>
+            <input type="number" name="lot_size" step="0.01" />
+          </div>
+          <div class="form-group">
+            <label>Result</label>
+            <select name="result">
+              <option value="">—</option>
+              <option>Win TP1</option><option>Win TP2</option><option>Win TP3</option>
+              <option>Loss</option><option>Breakeven</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>R Achieved</label>
+            <input type="number" name="r_achieved" step="0.1" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Minutes to Result</label>
+            <input type="number" name="minutes_to_result" />
+          </div>
+          <div class="form-group">
+            <label>Entry Efficiency %</label>
+            <input type="number" name="entry_efficiency" min="0" max="100" />
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select name="status">
+              <option value="taken">Taken</option>
+              <option value="pending">Pending</option>
+              <option value="skipped">Skipped</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Trader Notes</label>
+          <textarea name="trader_comment" rows="3" placeholder="Your trade review..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Mistake Tags</label>
+          <div class="mistake-tags-select" id="form-mistake-tags">
+            <label><input type="checkbox" value="FOMO" /> FOMO</label>
+            <label><input type="checkbox" value="Moved SL" /> Moved SL</label>
+            <label><input type="checkbox" value="Ignored News" /> Ignored News</label>
+            <label><input type="checkbox" value="Chased Price" /> Chased Price</label>
+            <label><input type="checkbox" value="Revenge Trade" /> Revenge Trade</label>
+            <label><input type="checkbox" value="Over-leveraged" /> Over-leveraged</label>
+            <label><input type="checkbox" value="Early Entry" /> Early Entry</label>
+            <label><input type="checkbox" value="Late Entry" /> Late Entry</label>
+          </div>
+        </div>
+        <div class="form-trial-row">
+          <label><input type="checkbox" name="crt_used" /> CRT used</label>
+          <label><input type="checkbox" name="or_used" /> OR used</label>
+          <label><input type="checkbox" name="cont_used" /> Continuation used</label>
+          <label><input type="checkbox" name="frvp_used" /> FRVP used</label>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="add-trade-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Trade</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Trade Detail Modal (Polaroid expand) ───────────────────── -->
+  <div id="trade-detail-modal" class="modal" style="display:none">
+    <div class="modal-backdrop" id="trade-detail-backdrop"></div>
+    <div class="modal-panel slide-in-right">
+      <div class="modal-header">
+        <h3 id="trade-detail-title">Trade Detail</h3>
+        <button class="modal-close" id="trade-detail-close">✕</button>
+      </div>
+      <div id="trade-detail-body" class="signal-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- ── Add Diary Modal ────────────────────────────────────────── -->
+  <div id="diary-modal" class="modal" style="display:none">
+    <div class="modal-backdrop" id="diary-backdrop"></div>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3>Session Diary</h3>
+        <button class="modal-close" id="diary-close">✕</button>
+      </div>
+      <form id="diary-form" class="trade-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" name="diary_date" required />
+          </div>
+          <div class="form-group">
+            <label>Session</label>
+            <select name="session">
+              <option>London</option><option>New York</option><option>Asia</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Pre-Session Notes</label>
+          <textarea name="pre_notes" rows="3" placeholder="What's the plan?"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Post-Session Notes</label>
+          <textarea name="post_notes" rows="3" placeholder="What happened?"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Emotional State</label>
+            <select name="emotional_state">
+              <option>Calm</option><option>Anxious</option><option>Confident</option>
+              <option>FOMO</option><option>Tired</option><option>Sharp</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Day Rating (1–5)</label>
+            <input type="number" name="daily_rating" min="1" max="5" value="3" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="diary-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Signal Detail Modal ────────────────────────────────────── -->
+  <div id="signal-detail-modal" class="modal" style="display:none">
+    <div class="modal-backdrop" id="signal-detail-backdrop"></div>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="signal-detail-title">Signal Details</h3>
+        <button class="modal-close" id="signal-detail-close">✕</button>
+      </div>
+      <div id="signal-detail-body" class="signal-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+  <script src="/static/js/app.js"></script>
+  <script src=

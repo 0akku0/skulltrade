@@ -1,0 +1,21 @@
+# Secrets — NEVER commit
+.env
+
+# Databases / runtime data
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Chart uploads / generated
+pending_charts/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db

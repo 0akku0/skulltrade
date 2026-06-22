@@ -1,0 +1,12 @@
+flask>=3.0.0
+flask-cors>=4.0.0
+apscheduler>=3.10.4
+twelvedata>=1.2.11
+yfinance>=0.2.40
+smartmoneyconcepts>=0.0.9
+google-generativeai>=0.7.0
+python-dotenv>=1.0.1
+requests>=2.31.0
+pandas>=2.2.0
+numpy>=1.26.0
+python-telegram-bot>=21.0
